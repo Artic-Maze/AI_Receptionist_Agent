@@ -145,76 +145,83 @@ function scenarioSection(result) {
     </details>`;
 }
 
+// The GrowthLens palette and type (ai_audit_tool, app/globals.css), as on the chat
+// page: warm near-black surfaces, off-white text, a pink accent, Manrope and Geist
+// Mono. Dark only. The status colors are GrowthLens's too, always shown with a
+// mark and a label.
 const STYLE = `
   :root {
-    color-scheme: light;
-    --page: #f6f5f1; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --line: #e1e0d9; --track: #e8e7e1;
-    --callout: #fdf3dc; --callout-ink: #5c4205; --error-row: #fdeeee; --code: #f2f1ec;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) {
-      color-scheme: dark;
-      --page: #121211; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --line: #2c2c2a; --track: #383835;
-      --callout: #3a2d10; --callout-ink: #f5d48a; --error-row: #3a1d1d; --code: #242422;
-    }
+    color-scheme: dark;
+    --page: #060503; --surface: #0b0a08; --raised: #16120f; --ink: #f3eeea; --ink-2: #b8b1ab; --faint: #8a847e;
+    --line: #1e1b18; --input: #221e1b; --accent: #e0517f;
+    --good: #0ca30c; --warning: #fab219; --critical: #d03b3b;
+    --error-row: color-mix(in oklab, var(--critical) 14%, var(--surface));
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 Manrope, system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 1.5rem; margin: 0; }
-  h2 { font-size: 1.0625rem; margin: 36px 0 12px; }
-  h4 { font-size: .8125rem; margin: 18px 0 8px; color: var(--ink-2); font-weight: 600; }
-  h5 { font-size: .8125rem; margin: 0 0 6px; font-weight: 600; }
+  .masthead { display: flex; align-items: center; gap: 14px; }
+  .masthead svg { flex-shrink: 0; display: block; }
+  .eyebrow { font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  h1 { font-size: 1.875rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 0; }
+  h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; margin: 44px 0 14px; }
+  h4 { font-size: .75rem; margin: 20px 0 8px; color: var(--ink-2); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  h5 { font-size: .8125rem; margin: 0 0 6px; font-weight: 700; }
   p { margin: 0; }
-  code, pre { font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code, pre { font: 12.5px/1.45 "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
   pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .muted { color: var(--ink-2); }
   .small { font-size: .8125rem; margin-top: 12px; }
-  .meta { color: var(--ink-2); margin-top: 4px; }
-  .callout { background: var(--callout); color: var(--callout-ink); border-radius: 10px; padding: 12px 16px; margin-top: 20px; }
-  .callout strong { display: block; margin-bottom: 2px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 20px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .meta { color: var(--ink-2); margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .callout { background: var(--raised); border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--warning); border-radius: 10px; padding: 12px 16px; margin-top: 20px; color: var(--ink-2); }
+  .callout strong { display: block; margin-bottom: 2px; color: var(--ink); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .hero { grid-column: span 2; }
-  .label { font-size: .8125rem; color: var(--ink-2); }
-  .hero .value { font-size: 56px; line-height: 1.1; font-weight: 600; margin-top: 2px; }
-  .value { font-size: 26px; line-height: 1.25; font-weight: 600; margin-top: 4px; }
+  .label { font-size: .8125rem; font-weight: 700; color: var(--ink-2); }
+  .hero .value { font-size: 56px; line-height: 1.1; margin-top: 2px; }
+  .value { font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .sub { font-size: .8125rem; color: var(--ink-2); margin-top: 4px; }
-  .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
   .dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
-  .dot.good { background: #0ca30c; } .dot.critical { background: #d03b3b; }
-  .dot.warning { background: #fab219; color: #0b0b0b; } .dot.neutral { background: var(--ink-2); color: var(--surface); }
+  .dot.good { background: var(--good); color: var(--page); } .dot.critical { background: var(--critical); }
+  .dot.warning { background: var(--warning); color: var(--page); } .dot.neutral { background: var(--faint); color: var(--page); }
   .value .dot { width: 24px; height: 24px; font-size: 14px; }
   .value .status { gap: 8px; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: .8125rem; color: var(--ink-2); font-weight: 500; }
+  th { font-size: .75rem; color: var(--ink-2); font-weight: 700; }
   tbody tr:last-child td { border-bottom: 0; }
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .table-card { padding: 4px; }
   .scroll { overflow-x: auto; }
-  .meter { height: 8px; min-width: 96px; background: var(--track); border-radius: 4px; overflow: hidden; margin-top: 7px; }
-  .meter span { display: block; height: 100%; border-radius: 4px; }
-  .meter .good { background: #0ca30c; } .meter .warning { background: #fab219; } .meter .critical { background: #d03b3b; }
-  .tag { font-size: .75rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
+  .meter { height: 8px; min-width: 96px; background: var(--input); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+  .meter span { display: block; height: 100%; border-radius: 999px; }
+  .meter .good { background: var(--good); } .meter .warning { background: var(--warning); } .meter .critical { background: var(--critical); }
+  .tag { font-size: .75rem; font-weight: 500; color: var(--ink-2); border: 1px solid var(--input); border-radius: 999px; padding: 1px 9px; margin-left: 6px; white-space: nowrap; }
   .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
-  select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-height: 36px; padding: 0 8px; max-width: 100%; }
-  label.check { display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
-  .scenario { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+  select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--input); border-radius: 10px; min-height: 36px; padding: 0 10px; max-width: 100%; }
+  label.check { display: inline-flex; gap: 8px; align-items: center; min-height: 36px; }
+  input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+  :focus-visible { outline: 3px solid color-mix(in oklab, var(--ink) 50%, transparent); outline-offset: 1px; }
+  .scenario { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; }
   .scenario[hidden] { display: none; }
-  summary { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; cursor: pointer; }
+  summary { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; cursor: pointer; border-radius: 14px; }
+  summary:hover { background: var(--raised); }
+  .scenario[open] summary { border-radius: 14px 14px 0 0; }
   .scenario-state { width: 92px; flex-shrink: 0; }
   .scenario-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .scenario-name code { overflow-wrap: anywhere; }
   .scenario-runs { font-size: .8125rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .scenario-runs.flaky { font-weight: 600; color: var(--ink); }
+  .scenario-runs.flaky { font-weight: 700; color: var(--ink); }
   .scenario-body { padding: 0 14px 14px; border-top: 1px solid var(--line); }
-  .failures table { background: var(--error-row); border-radius: 8px; }
+  .failures table { background: var(--error-row); border-radius: 10px; }
   .turn { margin-bottom: 10px; }
   .line { display: grid; grid-template-columns: 76px 1fr; gap: 8px; padding: 2px 0; overflow-wrap: anywhere; }
-  .who { font-size: .8125rem; color: var(--ink-2); padding-top: 1px; }
+  .who { font-size: .8125rem; font-weight: 600; color: var(--ink-2); padding-top: 1px; }
+  .agent .who { color: var(--accent); }
   .diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .diff > div { background: var(--code); border-radius: 8px; padding: 10px 12px; }
+  .diff > div { background: var(--raised); border-radius: 10px; padding: 10px 12px; }
   .plain { margin: 0; padding-left: 18px; }
   .row-error td { background: var(--error-row); }
   small { color: var(--ink-2); }
@@ -227,6 +234,13 @@ const STYLE = `
     .line { grid-template-columns: 1fr; gap: 0; }
   }
 `;
+
+// The chat page's mark: a speech bubble with a pulse line, in the palette's fixed colors.
+const MARK = `<svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="1" y="1" width="62" height="62" rx="14" fill="#17110F" stroke="#3A2A2C" stroke-width="2"/>
+    <path d="M22 14H42A10 10 0 0 1 52 24V32A10 10 0 0 1 42 42H27L18 50V41A10 10 0 0 1 12 32V24A10 10 0 0 1 22 14Z" fill="none" stroke="#E8638D" stroke-width="5" stroke-linejoin="round"/>
+    <polyline points="19,28 25,28 28.5,21.5 33,34.5 36.5,28 45,28" fill="none" stroke="#F3EEEA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
 
 /** The full static report. Everything from a run is escaped: transcripts are untrusted text. */
 export function renderReport(summary) {
@@ -249,12 +263,22 @@ export function renderReport(summary) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Receptionist Regression Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@300..800&display=swap" rel="stylesheet">
 <style>${STYLE}</style>
 </head>
 <body>
 <main>
-  <h1>AI receptionist: regression report</h1>
+  <header class="masthead">
+    ${MARK}
+    <div>
+      <p class="eyebrow">Regression report</p>
+      <h1>AI receptionist</h1>
+    </div>
+  </header>
   <p class="meta">${esc(date)} · ${esc(summary.model)} · ${summary.runsPerScenario} run${summary.runsPerScenario === 1 ? '' : 's'} per scenario</p>
 
   ${offline ? `<div class="callout"><strong>Offline replay: no AI model was involved in this run</strong>A script stood in for the model, often misbehaving on purpose. This shows the guards, database and booking logic hold up when the model gets things wrong. It does not show how well a real model handles these conversations.</div>` : ''}
