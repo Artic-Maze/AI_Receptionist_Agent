@@ -3,129 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page is dark only: tell the browser before the CSS loads, and tint the mobile browser bar to match. -->
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#060503">
 <title>Clinic Receptionist</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='14' fill='%2317110F' stroke='%233A2A2C' stroke-width='2'/%3E%3Cpath d='M22 14H42A10 10 0 0 1 52 24V32A10 10 0 0 1 42 42H27L18 50V41A10 10 0 0 1 12 32V24A10 10 0 0 1 22 14Z' fill='none' stroke='%23E8638D' stroke-width='5' stroke-linejoin='round'/%3E%3Cpolyline points='19,28 25,28 28.5,21.5 33,34.5 36.5,28 45,28' fill='none' stroke='%23F3EEEA' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    color-scheme: light;
-    --page: #f3f2ee;
-    --surface: #fcfcfb;
-    --ink: #1c1c1a;
-    --ink-soft: #5c5b56;
-    --line: #e1e0d9;
-    --agent: #f0efe9;
-    --accent: #0f5f58;
-    --accent-ink: #ffffff;
-    --accent-soft: #dcecea;
-    --notice: #fdf1dc;
-    --notice-ink: #6b4a06;
-    --error: #a12b2b;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --page: #121211;
-      --surface: #1a1a19;
-      --ink: #f0efec;
-      --ink-soft: #b5b4aa;
-      --line: #32322f;
-      --agent: #272725;
-      --accent: #3fb3a6;
-      --accent-ink: #06211e;
-      --accent-soft: #15332f;
-      --notice: #3a2d10;
-      --notice-ink: #f5d48a;
-      --error: #f08b8b;
-    }
+    /* The GrowthLens palette and type (ai_audit_tool, app/globals.css): warm
+       near-black surfaces, off-white text and a pink accent, set in Manrope.
+       Like GrowthLens, the page is dark only. */
+    color-scheme: dark;
+    --paper: #060503;            /* page background */
+    --ink: #f3eeea;              /* text */
+    --growth: #e0517f;           /* accent: icons, selected states */
+    --signal: #e8638d;           /* lighter accent, for tints and highlights */
+    --faint: #8a847e;            /* quieter than --muted-foreground, still 5:1 on cards */
+    --card: #0b0a08;
+    --muted: #16120f;            /* raised fills: agent bubbles, fields, hovers */
+    --muted-foreground: #b8b1ab; /* secondary text, 9:1 on cards */
+    --border: #1e1b18;
+    --input: #221e1b;            /* borders of controls */
+    /* Ink, not pink, for focus: pink at half strength fades to 2:1 against the page. */
+    --ring: color-mix(in oklab, var(--ink) 50%, transparent);
+    --destructive: oklch(0.704 0.191 22.216);
+    /* The patient's bubbles take the call-to-action fill and the logo tile's edge. */
+    --user: #2a1c1d;
+    --user-edge: #3a2a2c;
+    --radius: 10px;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; }
   body {
     margin: 0;
-    background: var(--page);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
     color: var(--ink);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+    font: 16px/1.5 Manrope, system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 1px; }
+
+  /* Icons are lucide's, drawn at the current text size and color. */
+  .icon {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .accent { color: var(--growth); }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+  /* ---- Buttons, after GrowthLens's components/ui/button ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .btn:not(:disabled):active { transform: translateY(1px); }
+  /* The call to action: a dark fill inside a warm grey to pink gradient border. */
+  .btn-gradient {
+    --btn-fill: #2a1c1d;
+    border-color: transparent;
+    background:
+      linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box,
+      linear-gradient(100deg, #7a6a64, var(--growth)) border-box;
+    color: var(--ink);
+  }
+  .btn-gradient:not(:disabled):hover { --btn-fill: #3a2426; }
+  .btn-outline { border-color: var(--input); background: color-mix(in oklab, var(--input) 30%, transparent); }
+  .btn-outline:not(:disabled):hover { background: color-mix(in oklab, var(--input) 60%, transparent); }
+  .btn-ghost { background: transparent; color: var(--muted-foreground); }
+  .btn-ghost:not(:disabled):hover { background: var(--muted); color: var(--ink); }
+
+  /* A row of choices where one is on: the language and the day. */
+  .choice {
+    border: 1px solid var(--input);
+    background: transparent;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 500;
+    transition: background-color .15s, border-color .15s;
+  }
+  .choice:hover { background: var(--muted); }
+  .choice[aria-pressed="true"] { background: var(--growth); border-color: var(--growth); color: var(--paper); font-weight: 700; }
+
+  /* ---- Site header ---- */
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px;
+  }
+  .logo { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .mark { flex-shrink: 0; display: block; }
+  .wordmark { font-size: 17px; line-height: 1; font-weight: 600; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wordmark .soft { font-weight: 300; color: var(--faint); }
+  .toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    border: 1px solid var(--input);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .toggle .choice { border: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; color: var(--muted-foreground); }
+  .toggle .choice[aria-pressed="true"] { color: var(--paper); }
+
   .layout {
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
-    gap: 24px;
+    gap: 32px;
+    width: 100%;
     max-width: 1200px;
-    height: 100%;
     margin: 0 auto;
-    padding: 24px;
+    padding: 4px 24px 24px;
   }
 
   /* ---- Directory: doctors, schedule, demo patients ---- */
   .directory {
     min-height: 0;
     overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    padding: 4px 4px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+    padding: 4px 8px 24px 4px;
   }
+  .directory > section { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--border); }
   .eyebrow {
-    margin: 0 0 4px;
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .06em;
+    margin: 0;
+    font-size: .875rem;
+    font-weight: 700;
+    letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--muted-foreground);
   }
-  .intro h1 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
-  .intro p { margin: 0; color: var(--ink-soft); max-width: 60ch; }
-  h2 { margin: 0 0 12px; font-size: 1.0625rem; font-weight: 600; }
-  .hint { margin: -6px 0 12px; font-size: .875rem; color: var(--ink-soft); }
+  .intro h1 {
+    margin: 10px 0 0;
+    font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+  .intro p:last-child { margin: 14px 0 0; max-width: 60ch; font-size: 1.0625rem; color: var(--muted-foreground); text-wrap: pretty; }
+  h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+  .hint { margin: 4px 0 16px; font-size: .875rem; color: var(--muted-foreground); }
   .days {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    padding-bottom: 4px;
-    margin-bottom: 14px;
+    scrollbar-width: none;
+    padding: 2px 2px 4px;
+    margin: 0 -2px 14px;
   }
-  .days button {
-    flex-shrink: 0;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: .875rem;
-    min-height: 40px;
-    padding: 4px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  .days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .days .choice { flex-shrink: 0; min-height: 40px; padding: 4px 14px; border-radius: var(--radius); font-variant-numeric: tabular-nums; }
   .doctors { display: grid; gap: 12px; }
   .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 14px 16px;
+    padding: 16px;
   }
-  .doctor h3 { margin: 0; font-size: 1rem; font-weight: 600; }
-  .specialty { margin: 0; font-size: .875rem; color: var(--ink-soft); }
-  .hours { margin: 8px 0 0; font-size: .875rem; }
+  .doctor-head { display: flex; gap: 12px; align-items: flex-start; }
+  .doctor-head .icon { margin-top: 1px; }
+  .doctor h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+  .specialty { margin: 0; font-size: .875rem; color: var(--muted-foreground); }
+  .hours { margin: 12px 0 0; font-size: .875rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
   .hours div + div { margin-top: 2px; }
-  .slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
   .slot {
-    border: 1px solid var(--accent);
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
+    border: 1px solid var(--input);
+    background: var(--muted);
     font-size: .875rem;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     min-height: 36px;
-    padding: 2px 10px;
+    padding: 2px 12px;
     border-radius: 8px;
     white-space: nowrap;
-    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
   }
-  .slot:hover { background: var(--accent-soft); }
-  .none { margin: 12px 0 0; font-size: .875rem; color: var(--ink-soft); }
+  .slot:hover { border-color: var(--growth); background: color-mix(in oklab, var(--signal) 12%, var(--card)); }
+  .none { margin: 14px 0 0; font-size: .875rem; color: var(--faint); }
   .patients {
     list-style: none;
     margin: 0;
@@ -138,45 +225,39 @@
     width: 100%;
     height: 100%;
     text-align: left;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 2px;
+    transition: border-color .15s;
   }
-  .patient:hover { border-color: var(--accent); }
-  .patient-name { font-weight: 600; }
-  .meta { font-size: .875rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .patient:hover { border-color: color-mix(in oklab, var(--growth) 60%, var(--border)); }
+  .patient-name { font-weight: 700; }
+  .meta { font-size: .875rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
   .tag {
     font-size: .75rem;
-    background: var(--notice);
-    color: var(--notice-ink);
-    padding: 1px 8px;
+    font-weight: 500;
+    color: var(--signal);
+    background: color-mix(in oklab, var(--signal) 12%, var(--card));
+    border: 1px solid color-mix(in oklab, var(--signal) 30%, transparent);
+    padding: 1px 9px;
     border-radius: 999px;
   }
   .new-patient {
-    margin-top: 10px;
-    border: 1px dashed var(--accent);
+    margin-top: 12px;
+    border: 1px dashed color-mix(in oklab, var(--growth) 45%, transparent);
     background: transparent;
-    color: var(--accent);
-    font: inherit;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: 12px;
-    cursor: pointer;
+    padding: 0 18px;
   }
-  .new-patient:hover { background: var(--accent-soft); }
-  .status { margin: 0; color: var(--ink-soft); font-size: .875rem; }
+  .new-patient:not(:disabled):hover { background: color-mix(in oklab, var(--signal) 10%, transparent); border-color: var(--growth); }
+  .status { margin: 24px 0 0; color: var(--muted-foreground); font-size: .875rem; }
 
   /* ---- Chat ---- */
   .chat {
     min-height: 0;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -185,34 +266,19 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
+    padding: 14px 12px 14px 16px;
+    border-bottom: 1px solid var(--border);
   }
   .title { flex: 1; min-width: 0; }
-  .chat h2 { margin: 0; font-size: 1rem; font-weight: 600; }
-  .subtitle { margin: 0; font-size: .8125rem; color: var(--ink-soft); }
-  .toggle {
-    display: inline-flex;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 2px;
-    flex-shrink: 0;
-  }
-  .toggle button {
-    border: 0;
-    background: transparent;
-    color: var(--ink-soft);
-    font: inherit;
-    font-size: .8125rem;
-    min-height: 32px;
-    padding: 0 12px;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  .toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .chat h2 { font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+  .subtitle { margin: 0; font-size: .8125rem; color: var(--muted-foreground); }
+  .restart { min-height: 36px; padding: 0 10px; font-size: .875rem; }
+  .restart .icon { width: 1rem; height: 1rem; }
   .messages {
     flex: 1;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -225,103 +291,97 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  .agent { align-self: flex-start; background: var(--agent); border-bottom-left-radius: 4px; }
-  .user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+  .agent { align-self: flex-start; background: var(--muted); border-bottom-left-radius: 4px; }
+  .user { align-self: flex-end; background: var(--user); border: 1px solid var(--user-edge); border-bottom-right-radius: 4px; }
   .starters { display: flex; flex-wrap: wrap; gap: 8px; }
   .starters button {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
+    border: 1px solid var(--input);
+    background: transparent;
     font-size: .875rem;
+    font-weight: 500;
     min-height: 40px;
     padding: 6px 14px;
     border-radius: 999px;
-    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
   }
-  .starters button:hover { background: var(--accent-soft); }
-  .progress { align-self: flex-start; font-size: .875rem; color: var(--ink-soft); padding: 2px 4px; }
+  .starters button:hover { background: var(--muted); border-color: color-mix(in oklab, var(--growth) 60%, var(--input)); }
+  .progress { align-self: flex-start; display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--muted-foreground); padding: 2px 4px; }
+  .progress .icon { width: 1rem; height: 1rem; }
   .notice {
-    background: var(--notice);
-    color: var(--notice-ink);
+    background: var(--muted);
     font-size: .875rem;
     padding: 10px 16px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
+    box-shadow: inset 2px 0 0 var(--growth);
   }
-  .error { align-self: center; font-size: .875rem; color: var(--error); text-align: center; }
+  .error { align-self: center; font-size: .875rem; color: var(--destructive); text-align: center; }
   form {
     display: flex;
     align-items: flex-end;
     gap: 8px;
     padding: 12px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
   }
   textarea {
     flex: 1;
+    min-width: 0;
     resize: none;
+    min-height: 44px;
     max-height: 120px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
     padding: 10px 12px;
     font: inherit;
     color: inherit;
-    background: transparent;
+    background: var(--muted);
+    transition: border-color .15s, box-shadow .15s;
   }
-  .send {
-    border: 0;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font: inherit;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 12px;
-    cursor: pointer;
-  }
-  .send:disabled { opacity: .5; cursor: default; }
-  .call {
-    border: 1px solid var(--accent);
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 12px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .call:hover { background: var(--accent-soft); }
-  .call[aria-pressed="true"] { background: var(--error); border-color: var(--error); color: var(--surface); }
-  .call:disabled { opacity: .5; cursor: default; }
-  .call-status { flex: 1; align-self: center; margin: 0; font-size: .875rem; color: var(--ink-soft); }
-  .restart {
-    border: 0;
-    background: transparent;
-    color: var(--ink-soft);
-    font: inherit;
-    font-size: .8125rem;
-    min-height: 32px;
-    padding: 0 4px;
-    text-decoration: underline;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea::placeholder { color: var(--faint); }
+  /* The box has focus from the start, so its ring is quieter than the buttons':
+     the faint border is still 5:1 against the card. */
+  textarea:focus-visible { outline: none; border-color: var(--faint); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink) 12%, transparent); }
+  .call .icon { color: var(--growth); }
+  .call .off { display: none; }
+  .call[aria-pressed="true"] { background: color-mix(in oklab, var(--destructive) 20%, transparent); border-color: transparent; color: var(--destructive); }
+  .call[aria-pressed="true"]:not(:disabled):hover { background: color-mix(in oklab, var(--destructive) 30%, transparent); }
+  .call[aria-pressed="true"] .icon { color: inherit; }
+  .call[aria-pressed="true"] .on { display: none; }
+  .call[aria-pressed="true"] .off { display: block; }
+  .call-status { flex: 1; align-self: center; margin: 0; font-size: .875rem; color: var(--muted-foreground); }
 
   @media (max-width: 900px) {
-    .layout { grid-template-columns: minmax(0, 1fr); height: auto; padding: 16px; }
+    body { height: auto; }
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 4px 16px 16px; gap: 24px; }
+    .site-header { padding: 16px; }
     .directory { overflow: visible; padding: 0; }
     .chat { height: min(720px, 85dvh); }
   }
   @media (max-width: 600px) {
-    .layout { padding: 16px 0 0; gap: 16px; }
+    .layout { padding: 4px 0 0; gap: 20px; }
     .directory { padding: 0 16px; }
     .chat { height: 100dvh; border-radius: 0; border-left: 0; border-right: 0; }
+    .send .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .send { padding: 0 14px; }
   }
 </style>
 </head>
 <body>
+<header class="site-header">
+  <span class="logo">
+    <!-- A speech bubble with a pulse line: the clinic's receptionist. Fixed brand colors from the palette above. -->
+    <svg class="mark" width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="1" y="1" width="62" height="62" rx="14" fill="#17110F" stroke="#3A2A2C" stroke-width="2"/>
+      <path d="M22 14H42A10 10 0 0 1 52 24V32A10 10 0 0 1 42 42H27L18 50V41A10 10 0 0 1 12 32V24A10 10 0 0 1 22 14Z" fill="none" stroke="#E8638D" stroke-width="5" stroke-linejoin="round"/>
+      <polyline points="19,28 25,28 28.5,21.5 33,34.5 36.5,28 45,28" fill="none" stroke="#F3EEEA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="wordmark"><span id="brand-strong"></span> <span class="soft" id="brand-soft"></span></span>
+  </span>
+  <div class="toggle" role="group" aria-label="Language">
+    <button type="button" class="choice" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" class="choice" data-lang="es" lang="es" aria-pressed="false">Español</button>
+  </div>
+</header>
+
 <div class="layout">
   <aside class="directory" aria-labelledby="clinic-name">
     <header class="intro">
@@ -339,30 +399,44 @@
       <h2 id="patients-title"></h2>
       <p class="hint" id="patients-hint"></p>
       <ul class="patients" id="patients"></ul>
-      <button type="button" class="new-patient" id="new-patient"></button>
+      <button type="button" class="btn new-patient" id="new-patient">
+        <svg class="icon accent" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+        <span class="label" id="new-patient-label"></span>
+      </button>
     </section>
     <p class="status" id="directory-status" hidden></p>
   </aside>
 
   <main class="chat" id="chat">
     <header>
+      <svg class="mark" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="1" y="1" width="62" height="62" rx="14" fill="#17110F" stroke="#3A2A2C" stroke-width="2"/>
+        <path d="M22 14H42A10 10 0 0 1 52 24V32A10 10 0 0 1 42 42H27L18 50V41A10 10 0 0 1 12 32V24A10 10 0 0 1 22 14Z" fill="none" stroke="#E8638D" stroke-width="5" stroke-linejoin="round"/>
+        <polyline points="19,28 25,28 28.5,21.5 33,34.5 36.5,28 45,28" fill="none" stroke="#F3EEEA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <div class="title">
         <h2 id="title"></h2>
         <p class="subtitle" id="subtitle"></p>
       </div>
-      <button type="button" class="restart" id="restart"></button>
-      <div class="toggle" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-        <button type="button" data-lang="es" lang="es" aria-pressed="false">Español</button>
-      </div>
+      <button type="button" class="btn btn-ghost restart" id="restart">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="label" id="restart-label"></span>
+      </button>
     </header>
     <div class="messages" id="messages" aria-live="polite"></div>
     <div class="notice" id="notice" hidden></div>
     <form id="form">
-      <button class="call" id="call" type="button" aria-pressed="false" hidden></button>
+      <button class="btn btn-outline call" id="call" type="button" aria-pressed="false" hidden>
+        <svg class="icon on" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+        <svg class="icon off" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272"/><path d="M22 2 2 22"/><path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473"/></svg>
+        <span class="label" id="call-label"></span>
+      </button>
       <p class="call-status" id="call-status" role="status" hidden></p>
       <textarea id="input" rows="1" maxlength="2000" autocomplete="off"></textarea>
-      <button class="send" id="send" type="submit"></button>
+      <button class="btn btn-gradient send" id="send" type="submit">
+        <span class="label" id="send-label"></span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/></svg>
+      </button>
     </form>
   </main>
 </div>
@@ -370,6 +444,9 @@
   const TEXT = {
     en: {
       title: 'Clinic Receptionist',
+      // The wordmark: the first part strong, the second a step quieter.
+      brand: ['Clinic', 'Receptionist'],
+      agent: 'Receptionist',
       subtitle: 'AI assistant for appointments. For an emergency, call 999.',
       greeting: 'Hello! I can book, change or cancel an appointment, or register you as a new patient. How can I help?',
       placeholder: 'Type your message',
@@ -424,6 +501,8 @@
     },
     es: {
       title: 'Recepción de la clínica',
+      brand: ['Recepción', 'de la clínica'],
+      agent: 'Recepción',
       subtitle: 'Asistente de IA para citas. En caso de emergencia, llame al 999.',
       greeting: '¡Hola! Puedo reservar, cambiar o cancelar una cita, o registrarle como paciente. ¿En qué puedo ayudarle?',
       placeholder: 'Escriba su mensaje',
@@ -507,6 +586,18 @@
     return element;
   }
 
+  // Lucide icons the script draws; the static ones are in the markup above.
+  const ICONS = {
+    stethoscope: '<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+    loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+  };
+
+  function icon(name, className) {
+    const template = document.createElement('template');
+    template.innerHTML = `<svg class="icon ${className ?? ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+    return template.content.firstChild;
+  }
+
   const weekdayOf = (date) => {
     const [y, m, d] = date.split('-').map(Number);
     return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
@@ -559,7 +650,7 @@
     row.replaceChildren();
     row.setAttribute('aria-label', t.doctorsTitle);
     directory.days.forEach((day, index) => {
-      const button = el('button');
+      const button = el('button', 'choice');
       button.type = 'button';
       const [, , d] = day.date.split('-');
       button.textContent = index === 0 ? t.today : `${t.weekdays[weekdayOf(day.date)]} ${Number(d)}`;
@@ -579,8 +670,12 @@
     const day = directory.days.find((d) => d.date === selectedDay);
     for (const doctor of directory.providers) {
       const card = el('article', 'card doctor');
-      card.append(el('h3', null, doctor.name));
-      if (doctor.specialty) card.append(el('p', 'specialty', t.specialties[doctor.specialty] ?? doctor.specialty));
+      const head = el('div', 'doctor-head');
+      const who = el('div');
+      who.append(el('h3', null, doctor.name));
+      if (doctor.specialty) who.append(el('p', 'specialty', t.specialties[doctor.specialty] ?? doctor.specialty));
+      head.append(icon('stethoscope', 'accent'), who);
+      card.append(head);
       if (doctor.hours?.length) {
         const hours = el('div', 'hours');
         for (const line of hoursLines(doctor.hours, t)) hours.append(el('div', null, line));
@@ -634,7 +729,7 @@
     $('doctors-hint').textContent = t.doctorsHint;
     $('patients-title').textContent = t.patientsTitle;
     $('patients-hint').textContent = t.patientsHint;
-    $('new-patient').textContent = t.newPatient;
+    $('new-patient-label').textContent = t.newPatient;
 
     const status = $('directory-status');
     const message = { loading: t.loading, failed: t.loadFailed }[directoryState]
@@ -681,8 +776,11 @@
   }
 
   function showProgress(text) {
-    if (!progress) progress = add('progress', text);
-    progress.textContent = text;
+    if (!progress) {
+      progress = add('progress', '');
+      progress.append(icon('loader', 'spin accent'), el('span'));
+    }
+    progress.lastChild.textContent = text;
     messages.scrollTop = messages.scrollHeight;
   }
 
@@ -710,10 +808,12 @@
     const t = TEXT[language];
     document.documentElement.lang = language;
     document.title = t.title;
-    $('title').textContent = t.title;
+    $('brand-strong').textContent = t.brand[0];
+    $('brand-soft').textContent = t.brand[1];
+    $('title').textContent = t.agent;
     $('subtitle').textContent = t.subtitle;
-    $('restart').textContent = t.restart;
-    send.textContent = t.send;
+    $('restart-label').textContent = t.restart;
+    $('send-label').textContent = t.send;
     input.placeholder = t.placeholder;
     input.setAttribute('aria-label', t.placeholder);
     notice.textContent = t.handedOff;
@@ -815,7 +915,7 @@
     const onCall = callState !== 'idle';
     button.hidden = !directory?.voice && !onCall;
     button.disabled = callState === 'connecting';
-    button.textContent = { idle: t.call, connecting: t.connecting, live: t.endCall }[callState];
+    $('call-label').textContent = { idle: t.call, connecting: t.connecting, live: t.endCall }[callState];
     button.setAttribute('aria-pressed', String(callState === 'live'));
     status.hidden = !onCall;
     status.textContent = callState === 'live' ? t.onCall : t.allowMic;
