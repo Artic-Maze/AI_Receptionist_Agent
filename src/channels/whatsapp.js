@@ -30,7 +30,7 @@ async function sendText({ whatsapp, fetchImpl }, to, body) {
   if (!response.ok) throw new Error(`WhatsApp send failed with ${response.status}: ${await response.text()}`);
 }
 
-async function handleMessage(deps, options, message) {
+async function handleMessage(deps, options, message, log) {
   const { from } = message;
   const conversation = await findOrStartConversation(deps.prisma, {
     channel: 'whatsapp',
@@ -45,6 +45,7 @@ async function handleMessage(deps, options, message) {
     conversationId: conversation.id,
     text: message.text.body,
     externalId: message.id,
+    log,
   });
   // Meta retries webhooks, and a retry must not send a second reply.
   if (!result.duplicate) await sendText(options, from, result.reply);
@@ -95,7 +96,7 @@ export function registerWhatsappChannel(app, deps, { whatsapp, fetchImpl = globa
       }
       const work = Promise.all(
         inboundMessages(payload).map((message) =>
-          handleMessage(deps, options, message).catch((error) => {
+          handleMessage(deps, options, message, request.log).catch((error) => {
             request.log.error({ err: error, messageId: message.id }, 'whatsapp message failed');
           }),
         ),

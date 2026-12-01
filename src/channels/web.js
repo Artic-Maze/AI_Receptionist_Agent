@@ -157,6 +157,7 @@ export function registerWebChannel(app, deps, { voice = null } = {}) {
           conversationId: conversation.id,
           text: message,
           onEvent: ({ name }) => send('progress', { tool: name }),
+          log: request.log,
         });
         send('reply', { text: result.reply, handedOff: result.status === 'handed_off' });
       } catch (error) {

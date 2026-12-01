@@ -111,7 +111,7 @@ async function handleToolCalls(deps, message, log) {
           results.push({ ...base, error: 'The utterance was empty.' });
           continue;
         }
-        const turn = await runTurn(deps, { conversationId: conversation.id, text });
+        const turn = await runTurn(deps, { conversationId: conversation.id, text, log });
         results.push({ ...base, result: flat(turn.reply) });
       } else if (TOOLS[name]) {
         results.push({ ...base, ...(await runDirectTool(deps, conversation.id, name, args)) });
@@ -253,7 +253,7 @@ async function completionText(deps, body, log, speak = () => {}) {
     const started = Date.now();
     // The turn decides the language the same way, from the same words.
     const onEvent = holdingSpeaker(detectLanguage(text, conversation.language), speak);
-    const turn = await runTurn(deps, { conversationId: conversation.id, text, onEvent });
+    const turn = await runTurn(deps, { conversationId: conversation.id, text, onEvent, log });
     log.info(
       { callId: body.call.id, turnMs: Date.now() - started, handedOff: turn.handedOff, ...turn.timings },
       'voice turn',

@@ -92,11 +92,15 @@ async function runModel(ctx, push, history, onEvent) {
       timings.cacheReadTokens += response.usage?.cacheReadTokens ?? 0;
       timings.outputTokens += response.usage?.outputTokens ?? 0;
     } catch (error) {
+      // The patient only sees a handoff, so without this an outage (a revoked API key,
+      // no credit) looks like the agent handing off every conversation for no reason.
+      ctx.log.error({ err: error, conversationId: conversation.id }, 'model call failed, so the turn was handed off');
       turn.forcedHandoff = { reason: 'llm_error', detail: error.message };
       return null;
     }
 
     if (response.stopReason === 'refusal' || response.stopReason === 'max_tokens') {
+      ctx.log.warn({ conversationId: conversation.id, stopReason: response.stopReason }, 'model reply unusable, so the turn was handed off');
       turn.forcedHandoff = { reason: `llm_${response.stopReason}` };
       return null;
     }
@@ -186,7 +190,9 @@ async function runModel(ctx, push, history, onEvent) {
   }
 }
 
-async function runLocked(deps, { conversationId, text, externalId, onEvent = () => {} }) {
+const NO_LOG = { error() {}, warn() {} };
+
+async function runLocked(deps, { conversationId, text, externalId, onEvent = () => {}, log = NO_LOG }) {
   const { prisma, calendar } = deps;
   const clock = deps.clock ?? (() => new Date());
   const tz = deps.tz ?? config.tz;
@@ -237,7 +243,7 @@ async function runLocked(deps, { conversationId, text, externalId, onEvent = () 
   const patientTexts = await prisma.message
     .findMany({ where: { conversationId, role: 'user', kind: 'chat' }, orderBy: { id: 'asc' } })
     .then((rows) => [...rows.map((row) => row.content), text]);
-  const ctx = { deps, conversation, turn, tz, now, patientTexts };
+  const ctx = { deps, conversation, turn, tz, now, patientTexts, log };
 
   await push('user', 'chat', text, externalId);
 
@@ -314,7 +320,8 @@ async function runLocked(deps, { conversationId, text, externalId, onEvent = () 
  *
  * @param {Deps} deps
  * @param {{ conversationId: string, text: string, externalId?: string,
- *           onEvent?: (event: { type: string, name: string }) => void }} input
+ *           onEvent?: (event: { type: string, name: string }) => void,
+ *           log?: { error: Function, warn: Function } }} input  `log` is the request's logger
  */
 export function runTurn(deps, input) {
   return withLock(input.conversationId, () => runLocked(deps, input));

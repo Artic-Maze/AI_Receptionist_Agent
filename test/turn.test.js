@@ -139,6 +139,17 @@ describe('agent turn', () => {
     });
   }
 
+  it('logs why the model call failed, since the patient only sees a handoff', async () => {
+    const { deps, llm, conversationId } = await setup(prisma);
+    llm.load([{ throw: 'invalid x-api-key' }]);
+    const errors = [];
+    const log = { error: (fields, message) => errors.push({ fields, message }), warn() {} };
+    await runTurn(deps, { conversationId, text: 'hi', log });
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].fields.err.message, 'invalid x-api-key');
+    assert.equal(errors[0].fields.conversationId, conversationId);
+  });
+
   it('hands off on an empty reply that stays empty', async () => {
     const { deps, llm, conversationId } = await setup(prisma);
     llm.load([{ say: '' }, { say: '' }]);
